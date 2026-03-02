@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>My Blog Week 5</title>
+</head>
+
+<body>
+
+    <h1>My Blog</h1>
+
+    <input id="title" placeholder="Title"><br><br>
+    <input id="content" placeholder="Content"><br><br>
+    <input id="author" placeholder="Author"><br><br>
+
+    <button onclick="addPost()">Add Post</button>
+
+    <hr>
+
+    <div id="postsContainer"></div>
+
+    <script>
+
+        const API_URL = "http://127.0.0.1:4000/api/posts";
+
+        async function loadPosts() {
+
+            console.log("Loading posts...");
+
+            const res = await fetch(API_URL);
+
+            const posts = await res.json();
+
+            console.log(posts);
+
+            const container = document.getElementById("postsContainer");
+
+            container.innerHTML = "";
+
+            posts.forEach(post => {
+
+                container.innerHTML += `
+            <h3>${post.title}</h3>
+            <p>${post.content}</p>
+            <small>${post.author}</small>
+            <button onclick="deletePost(${post.id})">Delete</button>
+            <hr>
+        `;
+
+            });
+
+        }
+
+        async function addPost() {
+
+            const title = document.getElementById("title").value;
+            const content = document.getElementById("content").value;
+            const author = document.getElementById("author").value;
+
+            await fetch(API_URL, {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({ title, content, author })
+
+            });
+
+            loadPosts();
+
+        }
+
+        async function deletePost(id) {
+
+            await fetch(API_URL + "/" + id, {
+
+                method: "DELETE"
+
+            });
+
+            loadPosts();
+
+        }
+
+        loadPosts();
+
+    </script>
+
+</body>
+
+</html>
